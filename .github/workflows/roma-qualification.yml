@@ -61,11 +61,16 @@ jobs:
             echo "::error::Bazel must be absent from the Roma PATH."
             exit 1
           fi
-          printf 'home=%s\npath=%s\n' "$scratch/home" "$isolated_path" >> "$GITHUB_OUTPUT"
+          cat > "$scratch/cpu-affinity.sh" <<'BASH'
+          allowed=$(python3 -c 'import os; print(",".join(map(str, sorted(os.sched_getaffinity(0))[:2])))')
+          taskset -pc "$allowed" "$$" >/dev/null
+          BASH
+          printf 'home=%s\npath=%s\nbash-env=%s\n' "$scratch/home" "$isolated_path" "$scratch/cpu-affinity.sh" >> "$GITHUB_OUTPUT"
       - name: Build and test with published Roma
         id: qualification
         uses: tomato-bazel/setup-tbzl/roma@d4198ff8b1317fa5d1f86e5b2bbe9d2d51d139ab
         env:
+          BASH_ENV: ${{ steps.environment.outputs.bash-env }}
           HOME: ${{ steps.environment.outputs.home }}
           PATH: ${{ steps.environment.outputs.path }}
           CC: /usr/bin/gcc
