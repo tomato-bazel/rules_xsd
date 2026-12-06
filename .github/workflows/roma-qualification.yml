@@ -43,6 +43,10 @@ jobs:
           owner: tomato-bazel
           repositories: roma
           permission-contents: read
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
       - name: Prepare isolated Roma environment
         id: environment
         shell: bash
@@ -51,7 +55,8 @@ jobs:
           scratch=$(mktemp -d "$RUNNER_TEMP/qualification-roma.XXXXXX")
           mkdir "$scratch/home" "$scratch/bin"
           ln -s "$(command -v gh)" "$scratch/bin/gh"
-          isolated_path="$scratch/bin:/usr/bin:/bin"
+          test -x "$JAVA_HOME/bin/javac"
+          isolated_path="$scratch/bin:$JAVA_HOME/bin:/usr/bin:/bin"
           if PATH="$isolated_path" command -v bazel || PATH="$isolated_path" command -v bazelisk; then
             echo "::error::Bazel must be absent from the Roma PATH."
             exit 1
@@ -63,16 +68,19 @@ jobs:
         env:
           HOME: ${{ steps.environment.outputs.home }}
           PATH: ${{ steps.environment.outputs.path }}
+          CC: /usr/bin/gcc
+          ROMA_REPOSITORY_INPUT_ROOTS: /usr/bin:/usr/lib:/usr/include:/usr/local/include
         with:
-          version: v0.1.0-alpha.4
-          source: 2762ac4ccdffc9b9662a9b34afc92912874e0025
-          sha256: 34f5303bb65e19a06579f9d29842d399a93a7c680e5688c71bf6c1ccec5dfbc1
+          version: v0.1.0-alpha.5
+          source: 195f0694611e39d8be03514db83fa962baf196d5
+          sha256: eba5d5a3fe09b42e2e9200620c02efe97bfedfb328fa0e2928051f734eb03726
           release-token: ${{ steps.roma_read.outputs.token }}
           resolve-native-modules: 'true'
           registries: |
             ${{ env.TOMATO_REGISTRY }}
             ${{ env.BAZEL_REGISTRY }}
           build-args: |
+            --jobs=2
             --define
             java_runtime_version=remotejdk_21
             --define
@@ -160,7 +168,7 @@ jobs:
           bazel --version
           bazel --nosystem_rc --nohome_rc --output_user_root="$scratch" build \
             --registry="$TOMATO_REGISTRY" --registry="$BAZEL_REGISTRY" \
-            --remote_cache= --remote_executor= --jobs=4 \
+            --remote_cache= --remote_executor= --jobs=2 \
             --java_runtime_version=remotejdk_21 --tool_java_runtime_version=remotejdk_21 \
             //...
       - name: Test with Bazel
@@ -170,7 +178,7 @@ jobs:
         run: |
           bazel --nosystem_rc --nohome_rc --output_user_root="$BAZEL_OUTPUT_ROOT" test \
             --registry="$TOMATO_REGISTRY" --registry="$BAZEL_REGISTRY" \
-            --remote_cache= --remote_executor= --jobs=4 \
+            --remote_cache= --remote_executor= --jobs=2 \
             --java_runtime_version=remotejdk_21 --tool_java_runtime_version=remotejdk_21 \
             --test_output=errors //...
       - name: Record artifact hashes and missing paths
