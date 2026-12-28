@@ -86,6 +86,8 @@ jobs:
             ${{ env.TOMATO_REGISTRY }}
             ${{ env.BAZEL_REGISTRY }}
           build-args: |
+            --define
+            @protobuf//bazel/toolchains:prefer_prebuilt_protoc=true
             --jobs=2
             --define
             java_runtime_version=remotejdk_21
@@ -93,6 +95,8 @@ jobs:
             tool_java_runtime_version=remotejdk_21
             //...
           test-args: |
+            --define
+            @protobuf//bazel/toolchains:prefer_prebuilt_protoc=true
             --define
             java_runtime_version=remotejdk_21
             --define
