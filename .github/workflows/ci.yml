@@ -77,9 +77,9 @@ jobs:
           CC: /usr/bin/gcc
           ROMA_REPOSITORY_INPUT_ROOTS: /usr/bin:/usr/lib:/usr/include:/usr/local/include
         with:
-          version: v0.1.0-alpha.6
-          source: 2b152d318b73d8aacaadf247d90318f7e8566f18
-          sha256: 194c2509e2abafbe978536d2654f8ecbd9978dbd50dcbfc46bb68e77d19cee29
+          version: v0.1.0-alpha.7
+          source: 94bbcd512ff44496bc475255e0ab1501945fd6eb
+          sha256: b6d0d46f04c8c75f6943799eaaa7666ea075e3424880a980a560baf5828f066a
           release-token: ${{ steps.roma_read.outputs.token }}
           resolve-native-modules: 'true'
           registries: |
