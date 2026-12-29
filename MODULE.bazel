@@ -23,5 +23,4 @@ bazel_dep(name = "rules_jena", version = "0.3.2")
 
 # Dev-only: docs/ stardoc + commit-back, and examples.
 bazel_dep(name = "rules_shell", version = "0.6.1", dev_dependency = True)
-bazel_dep(name = "stardoc", version = "0.7.2", dev_dependency = True)
-bazel_dep(name = "rules_jsonschema", version = "0.2.0", dev_dependency = True)
+bazel_dep(name = "rules_readme", version = "0.0.5", dev_dependency = True)
