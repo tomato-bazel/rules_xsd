@@ -21,8 +21,8 @@ common --registry=https://bcr.bazel.build/
 # BUILD ACTION (an exec-configuration tool), so it is the tool runtime that
 # executes Jena, not the target runtime. Both are pinned so the two configs
 # cannot drift apart again.
-common --java_runtime_version=remotejdk_21
-common --tool_java_runtime_version=remotejdk_21
+common --java_runtime_version=remotejdk_25
+common --tool_java_runtime_version=remotejdk_25
 
 test --test_output=errors
 test --test_summary=terse
