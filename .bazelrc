@@ -26,3 +26,6 @@ common --tool_java_runtime_version=remotejdk_25
 
 test --test_output=errors
 test --test_summary=terse
+
+# Docs need protoc. Take the released binary instead of compiling it for minutes.
+build --@@protobuf+//bazel/toolchains:prefer_prebuilt_protoc=true
